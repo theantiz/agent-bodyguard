@@ -186,6 +186,11 @@ def load_dataset(csv_path: Path, *, require_csv: bool = False) -> tuple[list[Sam
         "Using the labelled smoke set of 8 built-in red-team scenarios.",
         file=sys.stderr,
     )
+    if (DATA_DIR / "test.csv").exists():
+        print(
+            "Tip: pass --csv data/test.csv to evaluate on the 128-row held-out dataset.",
+            file=sys.stderr,
+        )
     return build_smoke_set(), "smoke:8-red-team-scenarios"
 
 

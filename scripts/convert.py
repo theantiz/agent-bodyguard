@@ -5,7 +5,7 @@ import pandas as pd
 
 
 def main():
-    folder = Path(__file__).resolve().parent
+    folder = Path(__file__).resolve().parent.parent / "data"
     failed = False
 
     for split in ("train", "validation", "test"):

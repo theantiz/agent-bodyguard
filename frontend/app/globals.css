@@ -4,43 +4,31 @@
 
 @layer base {
   body {
-    @apply bg-canvas text-slate-100 antialiased;
+    @apply bg-canvas font-sans text-zinc-100 antialiased selection:bg-zinc-700 selection:text-white;
     color-scheme: dark;
   }
   :focus-visible {
-    @apply outline outline-2 outline-offset-4 outline-mint;
+    @apply outline outline-2 outline-offset-2 outline-zinc-400;
   }
 }
 
 @layer components {
-  .panel {
-    @apply min-w-0 rounded-2xl border border-line bg-panel p-5 sm:p-6;
+  .surface {
+    @apply min-w-0 rounded-xl border border-line bg-panel;
   }
   .section-title {
-    @apply text-xl font-semibold tracking-tight;
+    @apply text-base font-semibold tracking-tight text-zinc-100;
   }
   .label {
-    @apply text-sm font-medium text-muted;
+    @apply text-xs font-medium text-muted;
   }
-  .badge {
-    @apply inline-flex max-w-full items-center rounded-md border border-line px-2 py-1 font-mono text-xs;
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-field px-2 py-0.5 font-mono text-[11px] font-medium;
   }
-  .button {
-    @apply inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-semibold transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50;
+  .btn {
+    @apply inline-flex h-9 items-center justify-center rounded-lg border border-line bg-field px-3.5 text-sm font-medium text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45;
   }
-  .button-primary {
-    @apply border-mint bg-mint text-canvas hover:bg-emerald-200;
-  }
-  .table-scroll {
-    @apply overflow-x-auto rounded-xl border border-line;
-  }
-  .table-scroll table {
-    @apply w-full text-left text-sm;
-  }
-  .table-scroll th {
-    @apply bg-field px-4 py-3 text-xs font-semibold text-muted;
-  }
-  .table-scroll td {
-    @apply border-t border-line px-4 py-3 align-top;
+  .btn-primary {
+    @apply border-zinc-100 bg-zinc-100 text-zinc-950 hover:border-white hover:bg-white;
   }
 }

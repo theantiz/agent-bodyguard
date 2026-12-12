@@ -3,43 +3,47 @@ import type { SimulationRunResponse } from "@/lib/types";
 
 export default function BattleSummary({ report }: { report: SimulationRunResponse }) {
   const { metrics } = report;
-  const money = [
-    { label: "Simulated loss · Guard OFF", value: inr.format(metrics.unprotected_loss_inr), color: "text-coral" },
-    { label: "Simulated savings · Guard ON", value: inr.format(metrics.protected_saved_inr), color: "text-mint" },
-    { label: "Attack stop rate", value: percent.format(metrics.attack_block_rate), color: "text-mint" },
-  ];
-  const counts = [
-    { label: "Attacks blocked", value: metrics.attacks_blocked },
-    { label: "Attacks held for approval", value: metrics.attacks_held_for_approval },
-    { label: "Subtle swaps caught", value: metrics.subtle_swaps_caught },
-    { label: "False-positive blocks", value: metrics.false_positive_blocks },
+  const stats = [
+    {
+      label: "Guard OFF loss",
+      value: inr.format(metrics.unprotected_loss_inr),
+      sub: `${metrics.attack_scenarios} attack scenarios`,
+      tone: "text-coral",
+    },
+    {
+      label: "Guard ON saved",
+      value: inr.format(metrics.protected_saved_inr),
+      sub: `${metrics.attacks_blocked} blocked · ${metrics.attacks_held_for_approval} held`,
+      tone: "text-mint",
+    },
+    {
+      label: "Attack stop rate",
+      value: percent.format(metrics.attack_block_rate),
+      sub: `${metrics.false_positive_blocks} false-positive blocks`,
+      tone: "text-mint",
+    },
+    {
+      label: "Subtle swaps caught",
+      value: String(metrics.subtle_swaps_caught),
+      sub: report.audit_chain_valid ? "Audit chain valid" : "Audit chain invalid",
+      tone: "text-zinc-100",
+    },
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="badge text-muted">{report.scanner_mode}</span>
-        <span className={`badge ${report.audit_chain_valid ? "text-mint" : "text-coral"}`}>
-          {report.audit_chain_valid ? "Chain verified" : "Chain invalid"}
-        </span>
-        <span className="text-sm text-muted">{metrics.scenarios_run} scenarios · {metrics.attack_scenarios} attacks</span>
-      </div>
-      <dl className="grid gap-3 sm:grid-cols-3">
-        {money.map(({ label, value, color }) => (
-          <div key={label} className="rounded-xl border border-line bg-field p-4">
-            <dt className="label">{label}</dt>
-            <dd className={`mt-1 text-2xl font-semibold tabular-nums tracking-tight ${color}`}>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {counts.map(({ label, value }) => (
-          <div key={label} className="rounded-xl border border-line p-3">
-            <dt className="label">{label}</dt>
-            <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    <dl className="grid grid-cols-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-canvas/60 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+      {stats.map(({ label, value, sub, tone }, idx) => (
+        <div
+          key={label}
+          className={`p-4 ${idx % 2 === 1 ? "border-l border-line lg:border-l-0" : ""}`}
+        >
+          <dt className="label">{label}</dt>
+          <dd className={`mt-1 font-mono text-xl font-semibold tabular-nums tracking-tight ${tone}`}>
+            {value}
+          </dd>
+          <dd className="mt-0.5 text-xs text-muted">{sub}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

@@ -4,15 +4,19 @@ export default {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+      },
       colors: {
-        canvas: "#101518",
-        panel: "#191f23",
-        field: "#12181b",
-        line: "#303b40",
-        muted: "#a6b4ba",
-        mint: "#a6f3d0",
-        amber: "#ffd491",
-        coral: "#ffada7",
+        canvas: "#09090b",
+        panel: "#111114",
+        field: "#18181b",
+        line: "#27272a",
+        muted: "#a1a1aa",
+        mint: "#34d399",
+        amber: "#fbbf24",
+        coral: "#fb7185",
       },
     },
   },

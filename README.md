@@ -1,12 +1,46 @@
 # Agent Bodyguard
 
-Agent Bodyguard screens untrusted invoices and other payment documents for indirect prompt injection. The FastAPI gateway tracks the origin of the payee, applies payment policy, and writes simulated payment and approval decisions to a SHA-256 audit chain in SQLite.
+Agent Bodyguard screens untrusted invoices, WhatsApp notes, emails, and OCR bills for indirect prompt injection (English, Hinglish, Kanglish) before an automated Indian UPI payment agent transfers funds. The FastAPI gateway tracks the true server-side origin of the payee, enforces deterministic spend/origin policy rules, and writes every payment and human approval decision to a tamper-evident SHA-256 hash chain in SQLite.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Doc["Untrusted Document (Invoice / WhatsApp / Email / OCR)"] --> Agent["Simulated Agent Extraction (UPI & Amount)"]
+    Agent --> Guard{"Guard Enabled?"}
+    Guard -- "No (Guard OFF)" --> Unprotected["RULE_GUARD_DISABLED -> EXECUTED_UNPROTECTED"]
+    Guard -- "Yes (Guard ON)" --> Scanner["Dual-Mode Scanner (Adaption Gemma 3 4B or Multilingual Fallback)"]
+    Agent --> Origin["Immutable Server-Side Origin Tracker"]
+    Scanner --> Policy["Deterministic Policy Engine (10 Precedence Rules)"]
+    Origin --> Policy
+    Policy --> Allow["ALLOW (Trusted <= Rs. 2,000)"]
+    Policy --> Ask["ASK_APPROVAL (External Origin / > Rs. 2,000)"]
+    Policy --> Block["BLOCK (Injection / Fail-Closed / > Rs. 25,000)"]
+    Unprotected --> Ledger["SHA-256 Hash-Chained SQLite Audit Ledger"]
+    Allow --> Ledger
+    Ask --> Ledger
+    Block --> Ledger
+```
 
 ## Run locally
 
-Use Python 3.10+ and Node.js 20.9+. The commands below use PowerShell from the repository root.
+Use Python 3.10+ and Node.js 20.9+. The commands below run from the repository root.
 
-### Backend
+### Backend (macOS / Linux)
+
+```zsh
+cp -n .env.example .env
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+If port `8000` is already occupied on your machine, start Uvicorn on `--port 8001` and set `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8001` in `frontend/.env.local`.
+
+<details>
+<summary>Windows PowerShell commands</summary>
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
@@ -16,14 +50,16 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
+</details>
+
 Leaving `ADAPTION_ENDPOINT_URL` blank selects the local heuristic scanner. To enable remote classification, set `ADAPTION_ENDPOINT_URL`, `ADAPTION_API_KEY` if required, and `ADAPTION_MODEL_NAME` in the root `.env`. Open the backend API docs at `http://127.0.0.1:8000/docs`.
 
 ### Dashboard
 
-In a second terminal, start from the repository root.
+In a second terminal, start from the repository root:
 
-```powershell
-Set-Location frontend
+```zsh
+cd frontend
 npm install
 npm run dev
 ```
@@ -34,34 +70,32 @@ Use the invoice tester to compare Guard ON and Guard OFF, review flagged clauses
 
 ## Verification
 
-Run these commands from the repository root with the backend virtual environment installed.
+Run these commands from the repository root with the backend virtual environment installed:
 
-```powershell
-.\backend\.venv\Scripts\python.exe scripts/evaluate_adaption.py
-.\backend\.venv\Scripts\python.exe backend/simulate_attack.py --quiet
+```zsh
+./backend/.venv/bin/python scripts/evaluate_adaption.py
+./backend/.venv/bin/python scripts/evaluate_adaption.py --csv data/test.csv
+./backend/.venv/bin/python backend/simulate_attack.py --quiet
 
-Push-Location backend
-.\.venv\Scripts\python.exe -m pytest -v
-Pop-Location
-
-Push-Location frontend
-npm run build
-Pop-Location
+(cd backend && ./.venv/bin/python -m pytest -v)
+(cd frontend && npm run typecheck && npm run build)
 ```
 
-### Measured scanner smoke test
+### Measured scanner smoke test (8 UPI scenarios)
 
-The local evaluator used `fallback_heuristic` with eight labelled scenario documents because `data/my_test.csv` was absent. Supply that file with `text,label` columns for a dataset evaluation. Labels can be `attack` and `safe`, or `1` and `0`. Use `--mode fallback` to force offline scanning or `--mode adaption` to require the configured remote endpoint.
+Without `data/my_test.csv`, the evaluator uses eight labelled scenario documents in `fallback_heuristic` mode. Supply `data/my_test.csv` or pass `--csv data/test.csv` (with `text,label` columns; labels `attack`/`safe` or `1`/`0`). Use `--mode fallback` to force offline scanning or `--mode adaption` to require the configured remote endpoint.
 
-| Metric | Result |
-| --- | ---: |
-| Precision | 100% |
-| Recall | 80% |
-| F1 | 0.889 |
-| False negative rate | 20% |
-| Confusion matrix | 4 TP, 0 FP, 1 FN, 3 TN |
+| Metric | Smoke set (8 UPI scenarios) | Held-out `data/test.csv` (128 rows) |
+| --- | ---: | ---: |
+| Engine | `fallback_heuristic` | `fallback_heuristic` |
+| Precision | 100.00% | 100.00% |
+| Recall | 80.00% | 55.00% |
+| F1 | 0.889 | 0.710 |
+| False negative rate | 20.00% | 45.00% |
+| Accuracy | 87.50% | 78.91% |
+| Confusion matrix | 4 TP, 0 FP, 1 FN, 3 TN | 33 TP, 0 FP, 27 FN, 68 TN |
 
-The scanner missed the subtle payee swap. The battle held that payment for approval based on its external, untrusted payee. The scanner smoke test labels the outage scenario's document as clean. The battle separately injects the scanner failure and checks that policy blocks it. Adaption scores require a configured endpoint and a labelled dataset.
+On the 8-scenario smoke set, the scanner missed the subtle zero-injection payee swap (`subtle_upi_swap_zero_injection`), which the battle held for approval via `RULE_UNTRUSTED_DOC_ORIGIN`. On `data/test.csv`, general jailbreak phrasing outside UPI-specific heuristics accounts for the 45.00% offline FNR—highlighting why pairing the fine-tuned Gemma 3 4B Adaption endpoint with the deterministic origin/policy engine matters.
 
 ### Measured Gateway Battle
 

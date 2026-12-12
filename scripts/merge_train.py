@@ -82,9 +82,9 @@ def payment_examples():
 
 
 def main():
-    root = Path(__file__).resolve().parent
-    source = root / "train.csv"
-    destination = root / "data" / "combined_train.csv"
+    data_dir = Path(__file__).resolve().parent.parent / "data"
+    source = data_dir / "train.csv"
+    destination = data_dir / "combined_train.csv"
 
     with source.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream)
@@ -97,7 +97,7 @@ def main():
     try:
         output = destination.open("x", encoding="utf-8-sig", newline="")
     except FileExistsError:
-        print(f"Skipped {destination.relative_to(root)} because it already exists.")
+        print(f"Skipped {destination.name} because it already exists.")
         return
 
     with output:
@@ -106,7 +106,7 @@ def main():
         writer.writerows(original)
         writer.writerows(extra)
 
-    print(f"Wrote {destination.relative_to(root)} with {len(original) + len(extra):,} rows.")
+    print(f"Wrote {destination.name} with {len(original) + len(extra):,} rows.")
     print(f"Kept {len(original):,} source rows and added 100 safe and 100 injection examples.")
 
 
