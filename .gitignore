@@ -1,0 +1,24 @@
+# Local environment
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest_cache-*/
+
+# SQLite and logs
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts

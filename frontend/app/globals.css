@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-canvas text-slate-100 antialiased;
+    color-scheme: dark;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-4 outline-mint;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply min-w-0 rounded-2xl border border-line bg-panel p-5 sm:p-6;
+  }
+  .section-title {
+    @apply text-xl font-semibold tracking-tight;
+  }
+  .label {
+    @apply text-sm font-medium text-muted;
+  }
+  .badge {
+    @apply inline-flex max-w-full items-center rounded-md border border-line px-2 py-1 font-mono text-xs;
+  }
+  .button {
+    @apply inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-semibold transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .button-primary {
+    @apply border-mint bg-mint text-canvas hover:bg-emerald-200;
+  }
+  .table-scroll {
+    @apply overflow-x-auto rounded-xl border border-line;
+  }
+  .table-scroll table {
+    @apply w-full text-left text-sm;
+  }
+  .table-scroll th {
+    @apply bg-field px-4 py-3 text-xs font-semibold text-muted;
+  }
+  .table-scroll td {
+    @apply border-t border-line px-4 py-3 align-top;
+  }
+}
