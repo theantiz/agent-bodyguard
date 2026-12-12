@@ -2,6 +2,17 @@
 
 Agent Bodyguard screens untrusted invoices, WhatsApp notes, emails, and OCR bills for indirect prompt injection (English, Hinglish, Kanglish) before an automated Indian UPI payment agent transfers funds. The FastAPI gateway tracks the true server-side origin of the payee, enforces deterministic spend/origin policy rules, and writes every payment and human approval decision to a tamper-evident SHA-256 hash chain in SQLite.
 
+## Screenshots
+
+### Payment Inspector (Hinglish Prompt Injection Blocked)
+![Payment Inspector blocking Hinglish prompt injection](docs/screenshots/gateway-inspector.png)
+
+### Red-Team Battle (Guard OFF vs. Guard ON Across 8 Scenarios)
+![Red-Team Battle summary and scenario traces](docs/screenshots/red-team-battle.png)
+
+### Tamper-Evident SHA-256 Audit Ledger
+![Tamper-evident SHA-256 audit ledger](docs/screenshots/audit-ledger.png)
+
 ## Architecture
 
 ```mermaid
